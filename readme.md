@@ -66,6 +66,79 @@ Covers the Streaming Engine Service .NET Core, the Streaming Engine Service for 
 - RTSP Authentication Mechanism **Basic_Digest_Token**. Existing settings become **None**.
 - **Load Balancer Enable Secure RTSP (RTSPS)** setting. The Load Balancer now sends viewers on port 754 to RTSP and viewers on port 755 to RTSPS.
 
+## [4.0.27]
+
+### Fixed
+- RTSP Authentication Mechanism **TokenOnly**.
+- Live streams restarting repeatedly when clients disconnect and reconnect quickly.
+- Image artefacts at stream start.
+- Live streams freezing or dropping to a very low frame rate.
+- Live streams failing to restart after an interrupted start.
+- Resources not released correctly when a live stream stops.
+- RTSP clients joining a running stream could not play the video.
+- RTMPS listener not enabled when a certificate is configured.
+
+### Changed
+- Improved frame rate detection for live streams.
+- Reduced log verbosity for live streams.
+
+## [4.0.26]
+
+### Added
+- **Milestone plugin** logo.
+- **Metrics** show XProtect camera names instead of camera GUIDs.
+
+### Changed
+- **ORBNET Management Client** page: updated item tree.
+
+### Fixed
+- **PTZ** commands forwarded over SRT.
+- **PTZ** overlay controls.
+
+## [4.0.25]
+
+### Added
+- **PTZ control for XProtect cameras:** REST API and controls in the player overlay.
+
+### Changed
+- **XProtect Cameras** page.
+
+### Fixed
+- XProtect live streaming issues.
+
+## [4.0.24]
+
+### Added
+- **Timelapse:**
+  - Edit an existing timelapser.
+  - Optional subfolder for the saved images.
+  - Camera name shown for XProtect camera sources.
+  - Timelapsers are saved in a JSON file.
+  - ONVIF passwords of timelapsers are stored encrypted.
+
+### Changed
+- **Timelapse:** a timelapser can be stopped and started again (before: only deleted).
+
+### Fixed
+- **Timelapse:** timelapsers start automatically after a service restart (before: they were deleted).
+
+## [4.0.23]
+
+### Added
+- **MP4 Export APIs:** export recorded XProtect video as MP4 files.
+  - `POST api/XProtectMp4Exports`: starts one or more exports, one MP4 per camera and time range (`cameraId`, `fromUtc`, `toUtc`). Maximum 2 hours per export. Original resolution and quality, with audio when the camera has linked microphones or speakers in XProtect.
+  - `GET api/XProtectMp4Exports`: lists all exports and their status.
+  - `GET api/XProtectMp4Exports/{exportId}`: status of one export (queued / success / failed) and its download URL when ready.
+  - `GET api/XProtectMp4Exports/{exportId}/file`: downloads the MP4.
+  - `DELETE api/XProtectMp4Exports/{exportId}`: deletes one export (file included).
+  - `DELETE api/XProtectMp4Exports`: deletes all exports.
+
+## [4.0.22]
+
+### Added
+- **Snapshot APIs:** JPEG snapshots from recorded XProtect video.
+  - `POST api/XProtectSnapshots`: creates snapshots for one or more cameras and times (`cameraId`, `timestamp`). Returns the recorded frame at that time, or the nearest earlier one.
+  - `GET api/XProtectSnapshots/{snapshotId}/image`: downloads the JPEG.
 
 ## [4.0.20] - 10.07.2026
 
