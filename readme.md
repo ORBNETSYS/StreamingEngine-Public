@@ -1,10 +1,71 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+This file contains the changelogs of:
+- [Streaming Engine](#streaming-engine)
+- [Streaming Engine Load Balancer](#streaming-engine-load-balancer) (further below)
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
-# Streaming Engine Service .NET Core
+# Streaming Engine
+
+Covers the Streaming Engine Service .NET Core, the Streaming Engine Service for XProtect (.NET Framework), the Streaming Engine Manager (tray) and the installers.
+
+## [4.1.0]
+
+### Added
+- **Load Balancer pairing:**
+  - Secure pairing between the Streaming Engine and the Load Balancer: pairing certificates on both sides, every call signed and time-stamped, pinned HTTPS (only the paired partner's certificate is accepted).
+  - Pairing page with pairing code confirmation, pairing request status, heartbeat status (OK / Failing / Late / Refused) and help texts with fix steps.
+  - Pairing History (last 200 events) with the user of each side, sortable by Load Balancer and time.
+  - Unpair while the Load Balancer is offline: the Streaming Engine tells it as soon as it is back (retries for up to 2 days).
+  - The Streaming Engine detects an unpair done on the Load Balancer, also with Load Balancer integration disabled.
+- **RTSP(s) Users** page (System → RTSP(s) Users, Admin only): one shared list of RTSP users for Basic_Digest, used by the .NET Core and the XProtect streaming servers.
+- **RTSP Secure Connections Only** and **RTMP Secure Connections Only** settings (default Off): plain RTSP / RTMP only from the server itself, other computers use RTSPS / RTMPS.
+- **FTP Server Settings** category: Enable FTP Server, FTP Server Port, FTP Username, FTP Password.
+- **Load Balancer External RTSPS URL** setting, for a different external RTSPS port (for example behind NAT).
+- **Export URLs** button on **Active Streams** and **XProtect Cameras**: downloads an HTML page with the RTSP, RTMP, HLS and WebRTC URLs of all streams / cameras, with search, protocol filters, "Save this view" and a Copy button per URL. Works offline in any browser.
+- Warning on the SE web **Settings** page in XProtect mode: changing the settings in the Streaming Engine Manager (tray) is recommended.
+- FFmpeg is now installed with the Streaming Engine (used for MP4 exports).
+
+### Changed
+- **RTSP authentication:**
+  - With Basic_Digest, video sources that push a stream over RTSP now also log in with an RTSP user.
+- **Settings (defaults apply to new installs only, existing installs keep their values):**
+  - **JWT Access Token Expiry Minutes:** default `5` → `60`.
+  - **Reconnect Timeout:** default `3` → `5` seconds.
+  - **Log stats frequency:** default `10` → `60` seconds.
+  - **GOP Buffering:** moved to **Tradeoffs**, default **On** → **Off**.
+  - **Enable minimum thread count:** moved to **Tradeoffs**.
+  - Clearer descriptions for: Reconnect Timeout, Live No-Frame Timeout, GOP Buffering, Enable minimum thread count, Enable partial XProtect config refresh, Enable Configuration Changed Monitoring, Log All Camera Statuses, Log in with service account credentials, Subscribe to all XProtect Events, Subscribe to all XProtect State Changes, RTSP Authentication Mechanism, Load Balancer External RTSP URL.
+  - All **Tradeoffs** descriptions now show their default value.
+  - **Syncronous RTSP** setting hidden (not used).
+- **Log All Camera Statuses:** motion-only changes are logged only at Trace level. Readable log line with the camera name.
+- Swagger definition renamed to **Streaming Engine API**.
+- Uninstall closes the tray and stops the service first (waits up to 120 seconds).
+  
+### Fixed
+- **Streaming Engine Manager (tray):**
+  - Only one tray can be open per Windows session.
+  - Services can't be started while the Settings window is open (the config could be overwritten).
+- Streaming Engine start no longer fails when the certificate thumbprints are empty in the config (the existing certificates are reused).
+- Live popup: switching to LL-HLS during the first WebTransport start now plays, and only the last mode pick is applied.
+- "CameraIds list is empty" logged once per change instead of every second.
+- Possible service crash when a camera was removed in XProtect while its status was updating.
+- Recording server events no longer fail for an unknown recording server.
+- UI only: RTMPS streams were shown as RTMP, and RTSPS streams as RTSP. Fixed in the Active Streams "Source type" column and the Inbound "Protocol" column.
+- After installing a new version, the browser shows the new web pages right away. Clearing the browser cache or site data is no longer needed.
+
+### Security
+- The settings API of the XProtect streaming service now accepts only connections from the same computer.
+- Removed the unused `/videohub` endpoint (old MP4 live mode).
+- RTSP TokenOnly asks for a token also from `127.0.0.1`.
+- Basic_Digest without RTSP users also refuses local video sources.
+- `secrets` folder in ProgramData limited to SYSTEM, Administrators and NETWORK SERVICE at install.
+
+### Removed
+- RTSP Authentication Mechanism **Basic_Digest_Token**. Existing settings become **None**.
+- **Load Balancer Enable Secure RTSP (RTSPS)** setting. The Load Balancer now sends viewers on port 754 to RTSP and viewers on port 755 to RTSPS.
+
 
 ## [4.0.20] - 10.07.2026
 
@@ -366,6 +427,48 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 
 # Streaming Engine Load Balancer
+
+## [4.1.0]
+
+> **⚠ Important — after installing:**
+> - Users logged in before the update are asked to log in again once (new login keys). Users and passwords are unchanged.
+> - Pair each Streaming Engine on the **Streaming Engine Pairing** page (approve its pairing request).
+> - These APIs now need login: `api/OutboundStreamDestinations/*`, `api/OutboundStreamManagement/*`, `GET api/streamingengine` and `GET api/streamingengines/{hostname}` (401 without login), `api/RtmpCameraStreamControls/*` (401 without login or a paired Streaming Engine), `/swagger` and `/openapi/v1.json` (redirect to the login page).
+
+### Added
+- **Streaming Engine Pairing** page: pending requests (approve / reject), paired Streaming Engines, closed requests, "This Load Balancer" card and Pairing History.
+- **User Management** with **Admin** and **Operator** roles (System → User Management). Existing users are imported as Admin.
+- **Settings** page (System → Settings, Admin only) with **RTSP Secure Connections Only**: port 754 only from the Load Balancer server, other computers use RTSPS (755).
+- Login lockout: 5 wrong passwords lock the user for 5 minutes.
+- Warning banner while the admin account still uses the default password.
+- **RTMP Camera Stream Controls** (`/rtmp`): info tooltips on the XProtect Camera, Destination Alias, Recording Server State, Stream Status, Command Status and Command columns.
+- Settings page: a setting that could not be saved  shows an error.
+- Settings page: warning when RTSP Secure Connections Only is on but no RTSPS certificate is set (viewers on other computers can't connect).
+
+### Changed
+- New design, the same as the Streaming Engine web (sidebar, top bar, cards, tables). Menu: Load Balancing / Outbound Streams / System.
+- RTSP redirect follows the viewer's choice: port 754 (RTSP) goes to the Streaming Engine's RTSP port (554), port 755 (RTSPS) to its RTSPS port (555). Before, both went to the same port.
+- Login lasts 60 minutes (was 30).
+- RTMP Camera Stream Controls: "Milestone Camera Id" → **XProtect Camera**, "Recording Status" → **Recording Server State**, clearer page description.
+- Desktop shortcut now has the Load Balancer icon.
+- Uninstall stops the service first (waits up to 120 seconds).
+
+### Fixed
+- Recording Server State: the trailing backslash in the XProtect recording server hostnames is now ignored, so Online and Failover are detected correctly.
+- After installing a new version, the browser shows the new web pages right away. Clearing the browser cache or site data is no longer needed.
+
+### Security
+- Calls from Streaming Engines are accepted only from paired Streaming Engines (signed requests, pinned HTTPS).
+- Swagger / OpenAPI need login.
+- Own login keys (no longer shared with the Streaming Engine), real JWT issuer and audience.
+- Automatic JWT for `/videohub` and `/ws` removed.
+
+### Removed
+- `jwtToken` field from the Streaming Engine node APIs and the heartbeat (was always empty).
+
+## [3.0.0 – 4.0.27]
+
+No changes to the Load Balancer in these versions.
 
 ## [2.9.98] 
 
