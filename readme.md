@@ -77,6 +77,11 @@ Covers the Streaming Engine Service .NET Core, the Streaming Engine Service for 
 - Resources not released correctly when a live stream stops.
 - RTSP clients joining a running stream could not play the video.
 - RTMPS listener not enabled when a certificate is configured.
+- High CPU and memory use when clients repeatedly request offline or missing cameras
+- Service crashing while saving stream metrics
+- Live stream requests hanging when Milestone is slow to respond
+- XProtect streams left running after a live stream stops itself or fails to start
+- XProtect configuration cache cleared on every camera status change
 
 ### Changed
 - Improved frame rate detection for live streams.
