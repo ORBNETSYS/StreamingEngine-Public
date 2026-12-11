@@ -52,7 +52,7 @@ Covers the Streaming Engine Service .NET Core, the Streaming Engine Service for 
 - "CameraIds list is empty" logged once per change instead of every second.
 - Possible service crash when a camera was removed in XProtect while its status was updating.
 - Recording server events no longer fail for an unknown recording server.
-- UI only: RTMPS streams were shown as RTMP, and RTSPS streams as RTSP. Fixed in the Active Streams "Source type" column and the Inbound "Protocol" column.
+- UI only: RTSPS streams were shown as RTSP. Fixed in the Active Streams "Source type" column and the Inbound "Protocol" column.
 - After installing a new version, the browser shows the new web pages right away. Clearing the browser cache or site data is no longer needed.
 
 ### Security
